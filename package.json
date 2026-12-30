@@ -1,6 +1,6 @@
 {
   "name": "ohmsnap",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "OhmSnap: point the camera at a resistor and read its value. Idea from Sergio Ibarra. Built with Claude.",

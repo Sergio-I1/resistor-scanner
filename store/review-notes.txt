@@ -1,11 +1,14 @@
 OhmSnap reads the color bands on a through-hole resistor with the camera and shows its value in ohms.
 
 HOW TO TEST
-No account, login or purchase. The app is free with no In-App Purchases.
+No account or login. Everything from version 1.0 is free.
 1. Open the app and allow the camera. Put a resistor on a plain surface along the yellow line, about a hand away, and move the zoom slider until it nearly fills the box. The value appears by itself.
 2. No resistor at hand: tap the picture button (bottom right of the camera) and choose any photo of a resistor, or point the camera at a picture of a resistor on another screen.
 3. Tap a band on the drawing to change its color. Tap Save to keep the reading (Saved tab).
 4. The "By hand" tab works with no camera: pick the band colors, or type a value to see its colors.
+
+IN-APP PURCHASE
+One non-consumable purchase, "OhmSnap Plus", US $1.99, paid once, no subscription. Find it on the "More" tab: "Unlock for $1.99". "I already paid" on the same card restores it. It opens five tools on that tab: SMD resistor codes, capacitor codes, series and parallel, nearest standard value, and LED resistor. It uses Apple's StoreKit only.
 
 CAMERA AND DATA
 The camera picture is processed on the device only. Nothing is uploaded. There is no server, no analytics, no ads, no tracking, and no AI service. Saved readings are stored on the device.

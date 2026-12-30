@@ -55,3 +55,23 @@ test('an empty sheet of paper gives no answer', () => {
   const blank = { data: new Uint8ClampedArray(320 * 160 * 4).fill(230), width: 320, height: 160 };
   assert.equal(read(blank).ok, false);
 });
+
+import { smdResistor, capacitor, parseOhms, series, parallel, nearest, ledResistor, formatFarads } from '../app/codes.js';
+test('SMD resistor codes', () => {
+  assert.equal(smdResistor('472').ohms, 4700); assert.equal(smdResistor('100').ohms, 10); assert.equal(smdResistor('4R7').ohms, 4.7);
+  assert.equal(smdResistor('R47').ohms, 0.47); assert.equal(smdResistor('4702').ohms, 47000); assert.equal(smdResistor('1001').tolerance, 1);
+  assert.equal(smdResistor('01C').ohms, 10000); assert.equal(smdResistor('68X').ohms, 49.9); assert.equal(smdResistor('000').ohms, 0);
+  assert.equal(smdResistor('0R22').ohms, 0.22); assert.equal(smdResistor('hello'), null); assert.equal(smdResistor('97A'), null); assert.equal(smdResistor(''), null);
+});
+test('capacitor codes', () => {
+  assert.equal(capacitor('104').pF, 100000); assert.equal(capacitor('104K').tolerance, '±10%'); assert.equal(capacitor('47').pF, 47);
+  assert.equal(capacitor('4n7').pF, 4700); assert.equal(capacitor('2u2').pF, 2200000); assert.equal(capacitor('229').pF, 2.2); assert.equal(capacitor('4R7').pF, 4.7);
+  assert.equal(capacitor('471J').pF, 470); assert.equal(capacitor('xyz'), null);
+  assert.equal(formatFarads(100000).best, '100 nF'); assert.equal(formatFarads(2200000).uF, '2.2 µF');
+});
+test('bench calculators', () => {
+  assert.equal(parseOhms('4.7k'), 4700); assert.equal(parseOhms('2M2'), 2200000); assert.equal(parseOhms('330'), 330); assert.equal(parseOhms('4R7'), 4.7); assert.equal(parseOhms('abc'), null);
+  assert.equal(series([100, 220, 330]), 650); assert.equal(Math.round(parallel([1000, 1000])), 500); assert.equal(+parallel([100, 220]).toFixed(2), 68.75);
+  assert.equal(nearest(5000, 'E24').ohms, 5100); assert.equal(nearest(4800, 'E12').ohms, 4700); assert.equal(nearest(1000, 'E96').ohms, 1000);
+  const led = ledResistor(5, 2, 20); assert.equal(led.exact, 150); assert.equal(led.use, 150); assert.equal(ledResistor(9, 2, 20).use, 360); assert.equal(ledResistor(2, 3, 20), null);
+});

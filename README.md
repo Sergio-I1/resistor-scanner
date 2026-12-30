@@ -10,6 +10,8 @@ Point the camera at a resistor and it reads the color bands and shows the value.
 | `app/engine.js` | The band reader: finds the resistor, finds the bands, names the colors, picks the most sensible value |
 | `app/app.js` | The screens and buttons: Scan, By hand, Saved, Help |
 | `app/store.js` | Keeps saved readings on the phone |
+| `app/codes.js` | The Plus tools: SMD codes, capacitor codes, series/parallel, nearest value, LED resistor |
+| `app/shop.js` | The one-time $1.99 "OhmSnap Plus" unlock. `ios/App/App/ShopPlugin.swift` talks to Apple's StoreKit |
 | `app/styles.css` | Colors and sizes |
 | `app/demo/bench.jpg` | A drawn resistor for trying the app with no camera: open `app/index.html?demo=demo/bench.jpg` |
 | `ios/` | The iPhone app (Capacitor) |
@@ -37,7 +39,7 @@ The 4 Apple secrets are `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY
 1. **App Store setup**, steps `bundle`: registers `io.github.sergioi1.ohmsnap`.
 2. App Store Connect, New App: iOS, "OhmSnap: Resistor Scanner", that ID, SKU `ohmsnap`.
 3. **TestFlight**: builds and uploads the app.
-4. **App Store setup** with steps blank: page, pictures, price (free), age rating.
+4. **App Store setup** with steps blank: page, pictures, price (free), age rating, and the $1.99 Plus unlock.
 5. In App Store Connect, App Privacy: "Data Not Collected". This part has no API.
 6. **App Store setup**, steps `submit`: sends it to App Review.
 

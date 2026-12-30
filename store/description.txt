@@ -20,8 +20,17 @@ MORE TOOLS
 • Save readings to a list
 • Color code chart
 
+OHMSNAP PLUS (ONE-TIME UNLOCK)
+The "More" tab adds five tools for one payment, no subscription:
+• SMD resistor codes: 472, 4R7, 01C
+• Capacitor codes: 104, 4n7, 2u2, with tolerance letters
+• Series and parallel for a list of resistors
+• Nearest standard value (E12, E24, E96)
+• LED resistor
+Scanning, By hand, Saved and the color chart are free.
+
 PRIVATE
-The camera picture is read on your phone and never leaves it. No account, no ads, no tracking. Works with no internet.
+The camera picture is read on your phone and never leaves it. No account, no ads, no tracking. Works with no internet (buying Plus needs the App Store).
 
 Tips: use a plain background like white paper, good light, and hold the phone about a hand away. Red, orange and brown can look alike in warm light, so check the drawing. For anything important, confirm with a meter.
 

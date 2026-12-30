@@ -1,0 +1,7 @@
+New: OhmSnap Plus, a one-time unlock with five more tools.
+• SMD resistor codes (472, 4R7, 01C)
+• Capacitor codes (104, 4n7, 2u2)
+• Series and parallel
+• Nearest standard value
+• LED resistor
+Scanning and everything from before stays free.

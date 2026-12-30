@@ -1,6 +1,8 @@
 // The screens and buttons. The reading itself happens in engine.js.
 import { read, decode, formatOhms, bandsFor, COLORS } from './engine.js';
 import { loadSaved, saveAll } from './store.js';
+import { smdResistor, capacitor, formatFarads, parseOhms, series, parallel, nearest, ledResistor } from './codes.js';
+import { shop, initShop, buy, restore } from './shop.js';
 
 const $ = id => document.getElementById(id);
 const HEX = { black: '#1c1c1c', brown: '#7b4a22', red: '#d8261c', orange: '#f08a1c', yellow: '#f4d21f', green: '#2e9e4f', blue: '#2a62d9', violet: '#8a3fc7', grey: '#8d9299', white: '#f6f6f2', gold: '#c9a227', silver: '#c3c7cc' };
@@ -115,6 +117,33 @@ function renderSaved() {
   el.querySelectorAll('.del').forEach(b => b.addEventListener('click', () => { saved.splice(+b.dataset.i, 1); saveAll(saved); renderSaved(); }));
   $('clearAll').addEventListener('click', e => { if (e.target.dataset.sure) { saved = []; saveAll(saved); renderSaved(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to remove all'; } });
 }
+
+/* ---------- more tools (OhmSnap Plus) ---------- */
+function drawPlus() {
+  $('paywall').hidden = shop.owned; $('tools2').hidden = !shop.owned;
+  $('buy').textContent = 'Unlock for ' + shop.price;
+  $('plusSub').textContent = shop.owned ? 'Codes on tiny parts, and bench math.' : 'A one-time unlock adds five tools.';
+}
+const say = t => { $('payMsg').textContent = t; };
+$('buy').addEventListener('click', async () => {
+  say('');
+  try { const r = await buy(); if (r === 'bought') { haptic('SUCCESS'); drawPlus(); } else if (r === 'pending') say('Waiting for approval. It unlocks by itself once approved.'); }
+  catch (e) { say(e.message || 'The App Store could not be reached. Try again.'); }
+});
+$('restore').addEventListener('click', async () => {
+  say('Checking…');
+  try { say((await restore()) ? '' : 'No earlier purchase found on this Apple ID.'); drawPlus(); }
+  catch (e) { say(e.message || 'The App Store could not be reached. Try again.'); }
+});
+const tol = r => r.tolerance == null ? '' : ' ±' + r.tolerance + '%';
+const live = (id, fn) => { const run = () => { $(id.replace('In', 'Out')).innerHTML = fn($(id).value.trim()); }; $(id).addEventListener('input', run); run(); };
+const BAD = '<span class="bad">That is not a code this tool knows.</span>';
+live('smdIn', v => { if (!v) return '<span>Type the letters and numbers printed on the part.</span>'; const r = smdResistor(v); return r ? `<b>${esc(formatOhms(r.ohms) || '0 Ω')}${tol(r)}</b><span>${esc(r.kind)}</span>` : BAD; });
+live('capIn', v => { if (!v) return '<span>Type the code printed on the capacitor.</span>'; const r = capacitor(v); if (!r) return BAD; const f = formatFarads(r.pF); return `<b>${esc(f.best)}${r.tolerance ? ' ' + esc(r.tolerance) : ''}</b><span>${esc(f.pF)} = ${esc(f.nF)} = ${esc(f.uF)}</span><span>${esc(r.kind)}</span>`; });
+live('listIn', v => { if (!v) return '<span>Example: 1k 2.2k 470</span>'; const vals = v.split(/[\s,;+]+/).filter(Boolean).map(parseOhms); if (vals.some(x => x == null)) return '<span class="bad">One of those is not a value. Try 470, 4.7k or 2M2.</span>'; return `<b>${esc(formatOhms(+series(vals).toPrecision(6)) || '0 Ω')} in series</b><b>${esc(formatOhms(+parallel(vals).toPrecision(6)) || '0 Ω')} in parallel</b><span>${vals.length} resistor${vals.length === 1 ? '' : 's'}</span>`; });
+live('nearIn', v => { if (!v) return '<span>Type any value, like 5k or 1234.</span>'; const o = parseOhms(v); if (!(o > 0)) return '<span class="bad">Type a value like 5k.</span>'; return ['E12', 'E24', 'E96'].map(s => { const n = nearest(o, s); return `<span><strong style="color:var(--text);font-size:19px">${esc(formatOhms(n.ohms))}</strong> &nbsp;${s} (${s === 'E12' ? '10%' : s === 'E24' ? '5%' : '1%'} parts), ${Math.abs(n.off) < 0.05 ? 'exact' : (n.off > 0 ? '+' : '') + n.off.toFixed(1) + '%'}</span>`; }).join(''); });
+function drawLed() { const r = ledResistor(parseFloat($('ledV').value), parseFloat($('ledF').value), parseFloat($('ledI').value)); $('ledOut').innerHTML = r ? `<b>${esc(r.text)}</b><span>Exact answer ${esc(formatOhms(+r.exact.toPrecision(4)))}. This is the next standard value up.</span><span>It turns ${r.mW.toFixed(0)} mW into heat. ${r.mW > 125 ? 'Use a resistor rated above that.' : 'A common 1/4 W resistor is fine.'}</span>` : '<span class="bad">The supply has to be higher than the LED voltage.</span>'; }
+['ledV', 'ledF', 'ledI'].forEach(id => $(id).addEventListener('input', drawLed)); drawLed();
 
 /* ---------- help chart ---------- */
 $('chart').innerHTML = '<span></span><span class="h">Color</span><span class="h">Digit</span><span class="h">Multiplier</span><span class="h">Tolerance</span>' +
@@ -242,7 +271,7 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---------- start ---------- */
 (async () => {
-  saved = await loadSaved(); drawHand();
+  saved = await loadSaved(); drawHand(); drawPlus(); initShop(drawPlus);
   const q = new URLSearchParams(location.search);
   if (q.get('tab')) show(q.get('tab'));
   if (q.get('demo')) demo(q.get('demo')); else if (tab === 'scan') startCamera();

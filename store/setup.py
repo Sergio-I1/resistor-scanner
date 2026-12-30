@@ -1,11 +1,13 @@
-"""Sets up OhmSnap in App Store Connect through Apple's API: page text, screenshots, age rating and price (free).
+"""Sets up OhmSnap in App Store Connect through Apple's API: page text, screenshots, age rating, price (free) and the $1.99 Plus unlock.
 Runs in GitHub Actions with the same key as the iPhone build. Never prints the key. It only submits for review when run with steps=submit."""
 import os, sys, time, hashlib, glob, jwt, requests, re, textwrap
 
 _b = re.sub(r"[^A-Za-z0-9+/=]", "", re.sub(r"-----(BEGIN|END)[^-]*-----", "", os.environ["P8"]))
 KEY = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(_b, 64)) + "\n-----END PRIVATE KEY-----\n"
 KID, ISS = os.environ["KID"].strip(), os.environ["ISS"].strip()
-BUNDLE = "io.github.sergioi1.ohmsnap"
+BUNDLE, PRODUCT = "io.github.sergioi1.ohmsnap", "io.github.sergioi1.ohmsnap.plus"
+PRICE = os.environ.get("PRICE") or "1.99"
+VERSION = os.environ.get("VERSION") or "1.1"
 SITE = "https://sergio-i1.github.io/ohmsnap/"
 NAME = os.environ.get("APPNAME") or "OhmSnap: Resistor Scanner"
 API = "https://api.appstoreconnect.apple.com"
@@ -44,6 +46,15 @@ if not found:
     print("\nNo app in App Store Connect uses this ID yet. Make it there (Apps, +, New App), then run this again.")
     sys.exit(0 if ONLY == {"bundle"} else 1)
 app = found[0]; APP = app["id"]; print("app", APP, app["attributes"]["name"])
+if "newversion" in ONLY:
+    # Starts the next version (only once the one before it is on the store). Only runs when asked for by name.
+    print("\n== newversion")
+    have = call("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS")["data"]
+    for v in have: print("  ", v["attributes"]["versionString"], v["attributes"]["appStoreState"])
+    if any(v["attributes"]["versionString"] == VERSION for v in have): print("   already there")
+    else:
+        r = call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": VERSION, "releaseType": "AFTER_APPROVAL"}, "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})
+        print("   made version", VERSION if r else "FAILED")
 infos = call("GET", f"/v1/apps/{APP}/appInfos")["data"]
 info = next((i for i in infos if i["attributes"].get("appStoreState") in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED") or i["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION",)), infos[0])
 INFO = info["id"]
@@ -54,6 +65,7 @@ VER = ver["id"]; print("version", ver["attributes"]["versionString"], ver["attri
 
 DESC = open(os.path.join(HERE, "description.txt")).read().strip()
 NOTES = open(os.path.join(HERE, "review-notes.txt")).read().strip()
+NEWS = open(os.path.join(HERE, "whats-new.txt")).read().strip()
 
 @step("names")
 def _():
@@ -87,7 +99,7 @@ def _():
             "description": DESC,
             "keywords": "ohm,color code,band,calculator,electronics,resistance,circuit,arduino,decoder,tolerance,reader",
             "promotionalText": "Point the camera at a resistor and read its value. Free, no ads, no account, works offline.",
-            "supportUrl": SITE, "marketingUrl": SITE}}})
+            "supportUrl": SITE, "marketingUrl": SITE, **({"whatsNew": NEWS} if ver["attributes"]["versionString"] != "1.0" else {})}}})
         print("  ", loc["attributes"]["locale"], "ok" if r else "failed")
     r = call("PATCH", f"/v1/appStoreVersions/{VER}", {"data": {"type": "appStoreVersions", "id": VER, "attributes": {"copyright": "2026 Sergio Ibarra", "releaseType": "AFTER_APPROVAL"}}})
     print("   copyright", "ok" if r else "failed")
@@ -152,6 +164,48 @@ def _():
         "relationships": {"app": {"data": {"type": "apps", "id": APP}}, "territoryAvailabilities": {"data": data}}}, "included": inc}, ok=(200, 201, 204, 409))
     print("   territories:", len(terr), "available:", len([t for t in terr if t not in SKIP]), "ok" if r is not None else "failed")
 
+@step("iap")
+def _():
+    have = call("GET", f"/v1/apps/{APP}/inAppPurchasesV2?limit=50")["data"]
+    p = next((x for x in have if x["attributes"]["productId"] == PRODUCT), None)
+    if not p:
+        p = call("POST", "/v2/inAppPurchases", {"data": {"type": "inAppPurchases", "attributes": {"name": "OhmSnap Plus", "productId": PRODUCT,
+            "inAppPurchaseType": "NON_CONSUMABLE", "reviewNote": NOTES}, "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]
+    PID = p["id"]; print("   item", PID, p["attributes"].get("state"))
+    rel = {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": PID}}}
+    if not call("GET", f"/v2/inAppPurchases/{PID}/inAppPurchaseLocalizations")["data"]:
+        r = call("POST", "/v1/inAppPurchaseLocalizations", {"data": {"type": "inAppPurchaseLocalizations", "attributes": {"locale": "en-US",
+            "name": "OhmSnap Plus", "description": "SMD and capacitor codes, plus calculators."}, "relationships": rel}})
+        print("   name", "ok" if r else "failed")
+    point, url = None, f"/v2/inAppPurchases/{PID}/pricePoints?filter[territory]=USA&limit=200"
+    while url and not point:
+        j = call("GET", url); point = next((x for x in j["data"] if float(x["attributes"]["customerPrice"]) == float(PRICE)), None); url = j.get("links", {}).get("next")
+    r = call("POST", "/v1/inAppPurchasePriceSchedules", {"data": {"type": "inAppPurchasePriceSchedules", "relationships": {
+        "inAppPurchase": {"data": {"type": "inAppPurchases", "id": PID}}, "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+        "manualPrices": {"data": [{"type": "inAppPurchasePrices", "id": "${p0}"}]}}},
+        "included": [{"type": "inAppPurchasePrices", "id": "${p0}", "attributes": {"startDate": None}, "relationships": {
+            "inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": PID}}, "inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": point["id"]}}}}]})
+    print("   price $" + PRICE, "ok" if r else "failed")
+    terr, url = [], "/v1/territories?limit=200"
+    while url:
+        j = call("GET", url); terr += [t["id"] for t in j["data"]]; url = j.get("links", {}).get("next")
+    r = call("POST", "/v1/inAppPurchaseAvailabilities", {"data": {"type": "inAppPurchaseAvailabilities", "attributes": {"availableInNewTerritories": False},
+        "relationships": {"inAppPurchase": {"data": {"type": "inAppPurchases", "id": PID}},
+                          "availableTerritories": {"data": [{"type": "territories", "id": t} for t in terr if t not in SKIP]}}}})
+    print("   countries", "ok" if r else "failed")
+    s = requests.get(f"{API}/v2/inAppPurchases/{PID}/appStoreReviewScreenshot", headers={"Authorization": "Bearer " + token()})
+    old = s.json().get("data") if s.ok else None
+    if old and old["attributes"]["assetDeliveryState"]["state"] != "FAILED": return print("   review picture already there")
+    if old: call("DELETE", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{old['id']}")
+    blob = open(os.path.join(HERE, "purchase-screen.png"), "rb").read()
+    sh = call("POST", "/v1/inAppPurchaseAppStoreReviewScreenshots", {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots",
+        "attributes": {"fileName": "purchase-screen.png", "fileSize": len(blob)}, "relationships": rel}})["data"]
+    for op in sh["attributes"]["uploadOperations"]:
+        requests.request(op["method"], op["url"], data=blob[op["offset"]:op["offset"] + op["length"]], headers={h["name"]: h["value"] for h in op["requestHeaders"]}).raise_for_status()
+    r = call("PATCH", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{sh['id']}", {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots", "id": sh["id"],
+        "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(blob).hexdigest()}}})
+    print("   review picture", "ok" if r else "failed")
+
 @step("review")
 def _():
     # Reviewer contact: copied from one of the owner's other listings. Never printed.
@@ -180,6 +234,13 @@ def submit():
         r = call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
             "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}}, "appStoreVersion": {"data": {"type": "appStoreVersions", "id": VER}}}}})
         if not r: return print("   could not add the version; see the message above")
+    for x in call("GET", f"/v1/apps/{APP}/inAppPurchasesV2?limit=10")["data"]:
+        st = x["attributes"].get("state"); print("   purchase", x["attributes"]["productId"], st)
+        if st in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED"):
+            ok = call("POST", "/v1/inAppPurchaseSubmissions", {"data": {"type": "inAppPurchaseSubmissions", "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": x["id"]}}}}})
+            print("   purchase sent with this version" if ok else "   PURCHASE NOT SENT: attach it by hand on the version page (In-App Purchases and Subscriptions), then submit there")
+            if not ok: return
+        elif st == "MISSING_METADATA": return print("   the purchase is missing something (run steps=iap,status); not submitting")
     r = call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
     print("   SUBMITTED FOR REVIEW" if r else "   not submitted")
 if "submit" in ONLY:
@@ -191,6 +252,7 @@ if "submit" in ONLY:
 def _():
     for b in call("GET", f"/v1/builds?filter[app]={APP}&limit=5&sort=-uploadedDate")["data"]:
         print("   build", b["attributes"]["version"], b["attributes"]["processingState"])
+    for x in call("GET", f"/v1/apps/{APP}/inAppPurchasesV2?limit=10")["data"]: print("   purchase", x["attributes"]["productId"], x["attributes"].get("state"))
     for l in call("GET", f"/v1/appStoreVersions/{VER}/appStoreVersionLocalizations")["data"]:
         for ss in call("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets")["data"]:
             n = call("GET", f"/v1/appScreenshotSets/{ss['id']}/appScreenshots")["data"]

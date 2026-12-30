@@ -63,6 +63,32 @@
     </div>
   </section>
 
+  <!-- PLUS -->
+  <section id="tab-plus" class="tab">
+    <header><h1>More tools</h1><p id="plusSub">Codes on tiny parts, and bench math.</p></header>
+    <div id="paywall" class="card pay" hidden>
+      <h2>OhmSnap Plus</h2>
+      <ul class="steps">
+        <li><b>SMD resistor codes.</b> 472, 4R7, 01C and the rest.</li>
+        <li><b>Capacitor codes.</b> 104, 4n7, 2u2, with tolerance letters.</li>
+        <li><b>Series and parallel.</b> Add up a list of resistors.</li>
+        <li><b>Nearest standard value.</b> What you can actually buy.</li>
+        <li><b>LED resistor.</b> The right resistor for any LED.</li>
+      </ul>
+      <p class="muted">Pay once. No subscription. Scanning stays free.</p>
+      <button class="btn wide" id="buy">Unlock for $1.99</button>
+      <button class="btn ghost wide" id="restore">I already paid</button>
+      <p id="payMsg" class="muted" role="status"></p>
+    </div>
+    <div id="tools2" hidden>
+      <div class="card"><h2>SMD resistor code</h2><input id="smdIn" placeholder="472" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="SMD code"><div class="out" id="smdOut"></div></div>
+      <div class="card"><h2>Capacitor code</h2><input id="capIn" placeholder="104K" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Capacitor code"><div class="out" id="capOut"></div></div>
+      <div class="card"><h2>Series and parallel</h2><input id="listIn" placeholder="1k 2.2k 470" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Resistor values"><p class="muted">Type values with spaces between them.</p><div class="out" id="listOut"></div></div>
+      <div class="card"><h2>Nearest standard value</h2><input id="nearIn" placeholder="5k" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Value"><div class="out" id="nearOut"></div></div>
+      <div class="card"><h2>LED resistor</h2><div class="row three"><label>Supply V<input id="ledV" inputmode="decimal" value="5"></label><label>LED V<input id="ledF" inputmode="decimal" value="2"></label><label>mA<input id="ledI" inputmode="decimal" value="20"></label></div><div class="out" id="ledOut"></div></div>
+    </div>
+  </section>
+
   <!-- SAVED -->
   <section id="tab-saved" class="tab">
     <header><h1>Saved</h1><p>Readings you kept. They stay on this phone.</p></header>
@@ -102,6 +128,7 @@
 <nav id="nav">
   <button data-tab="scan" class="on"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M3 12h18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Scan</button>
   <button data-tab="hand"><svg viewBox="0 0 24 24"><path d="M2 12h4M18 12h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="6" y="8" width="12" height="8" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10 8v8M13 8v8" stroke="currentColor" stroke-width="1.9"/></svg>By hand</button>
+  <button data-tab="plus"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16.5 13.5v6M13.5 16.5h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>More</button>
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Saved</button>
   <button data-tab="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>Help</button>
 </nav>
