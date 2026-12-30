@@ -15,7 +15,7 @@ Point the camera at a resistor and it reads the color bands and shows the value.
 | `ios/` | The iPhone app (Capacitor) |
 | `ci/` | The build scripts GitHub runs |
 | `store/` | The App Store page: words, pictures. `store/setup.py` sends it to Apple |
-| `site/` | Help and privacy pages at sergio-i1.github.io/resistor-scanner |
+| `site/` | Copy of the help and privacy pages at sergio-i1.github.io/ohmsnap (they live in the Sergio-I1.github.io repo) |
 | `test/` | Checks for the math and the reader. Run with `npm test` |
 | `tools/` | `photo-test.mjs` scores the reader on real photos; `learn-colors.mjs` measures how colors look in them |
 

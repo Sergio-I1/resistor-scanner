@@ -6,7 +6,7 @@ _b = re.sub(r"[^A-Za-z0-9+/=]", "", re.sub(r"-----(BEGIN|END)[^-]*-----", "", os
 KEY = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(_b, 64)) + "\n-----END PRIVATE KEY-----\n"
 KID, ISS = os.environ["KID"].strip(), os.environ["ISS"].strip()
 BUNDLE = "io.github.sergioi1.ohmsnap"
-SITE = "https://sergio-i1.github.io/resistor-scanner/"
+SITE = "https://sergio-i1.github.io/ohmsnap/"
 NAME = os.environ.get("APPNAME") or "OhmSnap: Resistor Scanner"
 API = "https://api.appstoreconnect.apple.com"
 HERE = os.path.dirname(os.path.abspath(__file__))
