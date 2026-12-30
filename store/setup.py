@@ -85,7 +85,7 @@ def _():
     for loc in call("GET", f"/v1/appStoreVersions/{VER}/appStoreVersionLocalizations")["data"]:
         r = call("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {
             "description": DESC,
-            "keywords": "ohm,color code,band,calculator,electronics,resistance,circuit,arduino,decoder,tolerance,camera,reader",
+            "keywords": "ohm,color code,band,calculator,electronics,resistance,circuit,arduino,decoder,tolerance,reader",
             "promotionalText": "Point the camera at a resistor and read its value. Free, no ads, no account, works offline.",
             "supportUrl": SITE, "marketingUrl": SITE}}})
         print("  ", loc["attributes"]["locale"], "ok" if r else "failed")
