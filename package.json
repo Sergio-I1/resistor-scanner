@@ -1,0 +1,10 @@
+{
+  "name": "ohmsnap",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OhmSnap: point the camera at a resistor and read its value. Idea from Sergio Ibarra. Built with Claude.",
+  "scripts": { "test": "node --test test/*.test.mjs", "start": "npx --yes serve app" },
+  "dependencies": { "@capacitor/core": "~8.3.7", "@capacitor/ios": "~8.3.7", "@capacitor/preferences": "~8.0.2", "@capacitor/haptics": "~8.0.0" },
+  "devDependencies": { "@capacitor/cli": "~8.3.7" }
+}

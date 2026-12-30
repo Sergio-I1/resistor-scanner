@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.sergioi1.ohmsnap",
+  "appName": "OhmSnap",
+  "webDir": "app",
+  "ios": { "contentInset": "never", "backgroundColor": "#14161a", "scheme": "OhmSnap" }
+}

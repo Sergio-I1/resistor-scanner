@@ -1,0 +1,23 @@
+# Builds the iPhone app and uploads it to TestFlight. Run by hand: Actions, "TestFlight", Run workflow.
+# Needs 4 repository secrets (Settings, Secrets and variables, Actions): APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8.
+# Until they are added here, the same build runs from the Passband repo, which already has them (workflow "OhmSnap").
+name: TestFlight
+on: workflow_dispatch
+concurrency: { group: testflight, cancel-in-progress: false }
+jobs:
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: ci/testflight.sh
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD: ${{ github.run_number }}

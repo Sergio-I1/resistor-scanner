@@ -1,0 +1,15 @@
+# Opens the app on a simulated iPhone and takes a picture of it. Run by hand. Needs no secrets.
+name: Simulator check
+on: workflow_dispatch
+jobs:
+  sim:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: ci/simulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: simulator, path: out }

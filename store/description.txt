@@ -1,0 +1,28 @@
+Point your camera at a resistor and read its value.
+
+OhmSnap reads the color bands for you. Lay the resistor along the line, zoom until it fills the box, and the value pops up by itself, like scanning a QR code.
+
+FAST AND SIMPLE
+• Reads by itself. No shutter button.
+• Works at any angle on a plain background
+• 3, 4, 5 and 6 band resistors
+• Big value, tolerance, and the lowest and highest it could measure
+
+WHEN A COLOR IS HARD TO TELL
+• Tap any band on the drawing to fix it
+• If the app is not sure, it shows the other values it could be
+• Flip the reading direction with one tap
+• Light and zoom controls for small parts
+
+MORE TOOLS
+• By hand: tap the colors and see the value
+• Type a value and see the colors to look for
+• Save readings to a list
+• Color code chart
+
+PRIVATE
+The camera picture is read on your phone and never leaves it. No account, no ads, no tracking. Works with no internet.
+
+Tips: use a plain background like white paper, good light, and hold the phone about a hand away. Red, orange and brown can look alike in warm light, so check the drawing. For anything important, confirm with a meter.
+
+Idea from Sergio Ibarra. Built with Claude.
